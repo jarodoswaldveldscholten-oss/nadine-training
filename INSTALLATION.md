@@ -1,24 +1,16 @@
-# Nadine – Personal Training Log · 1.0
+# Jarod Coaching 2.1 – Testrelease
 
-## Installation auf dem iPhone (GitHub Pages)
-1. ZIP am Computer entpacken. Auf https://github.com ein kostenloses Konto erstellen bzw. anmelden.
-2. Neues öffentliches Repository erstellen, z. B. `nadine-training`. Keine privaten Trainingsdaten hochladen. Der App-Code enthält nur die vorgegebenen Startwerte; bei öffentlichem Hosting sind auch diese öffentlich sichtbar.
-3. Über Add file → Upload files die Dateien index.html, style.css, app.js, sw.js, manifest.webmanifest, icon-192.png und icon-512.png direkt in die oberste Ebene des Repositorys hochladen. Commit changes wählen.
-4. Settings → Pages → Build and deployment → Deploy from a branch → main → / (root) → Save. Nach der Bereitstellung den dort angezeigten HTTPS-Link öffnen.
-5. Auf Nadines iPhone den Link in Safari öffnen. Teilen → Zum Home-Bildschirm → Hinzufügen (ggf. Als Web-App öffnen aktivieren). App über das neue Symbol öffnen.
-6. Unter Daten prüfen, ob der Offline-Cache aktiv ist. Ggf. App einmal online neu öffnen. Flugmodus aktivieren und App erneut öffnen. Testeinheit anlegen, Satz bestätigen, App schließen und erneut öffnen. Testeinheit danach verwerfen.
+1. In Supabase SQL Editor den Inhalt von setup.sql vollständig ausführen (einmalig, nach den bisherigen Skripten). Keine alten Tabellen löschen. Bei Fehler nicht erneut blind ausführen.
+2. In Authentication → URL Configuration die GitHub-Pages-Adresse als Site URL und erlaubte Redirect-URL hinterlegen. E-Mail-Versand und Bestätigung prüfen; Standard-SMTP kann für externe Empfänger eingeschränkt sein.
+3. ZIP entpacken. index.html, app.js, health.js, cloud.js, style.css, sw.js, manifest.webmanifest und beide PNG-Dateien im bisherigen GitHub-Repository ersetzen bzw. hinzufügen. setup.sql und diese Anleitung müssen nicht veröffentlicht werden. Pages bleibt main/root.
+4. Seite neu laden. Bei altem Service Worker App schließen und erneut öffnen; ggf. Website-Daten löschen (nur wenn keine ungesicherten lokalen Daten existieren). Login mit dem bereits angelegten Account.
+5. Im Konto die Verbindungs-ID kopieren. Sportler registriert sich, bestätigt E-Mail, meldet sich an und trägt die Coach-ID ein. Freigaben separat wählen. Zum Widerruf Verbindung trennen und ggf. neu verbinden. Die Startvorlage mit 13 Übungen ist optional für leere Konten.
+6. Coach erstellt eine eigene Vorlage, lädt Verbindungen und sendet Vorlage per Namen. Sportler lädt zugewiesene Pläne und übernimmt sie. Coach-Ansicht zeigt freigegebene Rohdaten, noch kein grafisches Athleten-Dashboard.
+7. Test mit zwei separaten Konten und fiktiven Daten: Login, Speicherung, erneuter Login, keine Fremddaten ohne Freigabe, Training-only ohne Health, Widerruf, Planfreigabe. Bei Konflikt Backup exportieren und neu anmelden. Keine echten Gesundheitsdaten bis zur Prüfung.
 
-## Bedienung
-- Start: freie Einheit oder Vorlage A/B. Vorlagen haben keine festen Wochentage.
-- Training: Übungen auswählen, Reihenfolge ändern, Sätze ergänzen oder entfernen. Die zuletzt bestätigten Satzwerte werden vorgeschlagen. RIR wird neu erfasst, nicht übernommen.
-- Pause in Sekunden einstellen; ✓ bestätigt einen Satz und startet den Timer. Nur bestätigte Sätze werden beim Abschluss gespeichert. Timer basiert auf einer Zielzeit; kein garantierter Alarm bei gesperrtem iPhone.
-- Übungen: Namen, Muskelgruppen, Geräteeinstellungen, Notizen und Progressionsparameter bearbeiten. Archivieren statt löschen erhält die Historie.
-- Verlauf: Vergleich zur letzten dokumentierten Einheit derselben Übung, Bestgewicht und Gewichtsverlauf. Volumenlast ist Gewicht × Wiederholungen, bei Eigengewicht nur Zusatzlast. Kein direkter Hypertrophienachweis.
-- Daten: JSON-Backup exportieren, sicher in Dateien/iCloud ablegen und bei Bedarf importieren. Import ersetzt alle Daten. Regelmäßig sichern, besonders vor Gerätewechsel oder Browserbereinigung. Kein Cloud-Sync, keine Verschlüsselung des Exports.
-
-## Entscheidungen und Grenzen
-Startwerte aus den zwei Screenshots, keine erfundenen historischen Einheiten. Crunch: 0 kg Zusatzlast. Standardziel 8–12 Wdh., 2,5 kg Steigerung, individuell änderbar. Steigerung wird nur vorgeschlagen, wenn alle zuletzt bestätigten Sätze das obere Ziel erreichen und mindestens 1 RIR dokumentiert wurde. Keine automatische Laständerung. Muskelgruppen sind grobe primäre Zuordnungen.
-Die App nutzt lokalen Browserspeicher; iOS kann diesen löschen. Safari und installierte Web-App können getrennte Speicher haben. Deshalb nach Installation direkt in der installierten App trainieren. Kein garantierter Hintergrundalarm, keine geräteübergreifende Synchronisation. Historische Einheiten können gelöscht, aber nicht nachträglich einzeln bearbeitet werden. Vorlagen können aus laufenden Einheiten erstellt, umbenannt und gelöscht werden.
-
-## Tests
-JavaScript-Syntax (app.js und sw.js) und automatisierte Logiktests mit Node.js bestanden. `node test.cjs` wiederholt die Logiktests mit simuliertem DOM und Speicher. Browser-End-to-End-Tests wurden durch die Browser-Richtlinie der Entwicklungsumgebung blockiert. Service Worker, Installation, tatsächliche Browserpersistenz, Download/Import-Dialoge und iPhone-Layout müssen deshalb auf einem realen Gerät geprüft werden. Keine Veröffentlichung vorgenommen.
+## Grenzen
+- Cloud speichert einen versionierten Snapshot je Konto; kein Offline-Schreibmodus und keine automatische Konfliktzusammenführung. Sitzung nur im Arbeitsspeicher, erneute Anmeldung nach Neuladen; Tokenablauf erfordert erneute Anmeldung. Bei fehlgeschlagener Speicherung Backup exportieren.
+- Passwort-Reset-Anforderung vorhanden, Abschluss des Reset-Flows noch nicht implementiert. Keine E-Mail-Einladungen, Verbindung per UUID. Keine Kontolöschung in der App.
+- Apple Health nur manueller JSON-Austausch, kein HealthKit und kein fertiger iOS-Kurzbefehl. WHO-Tracker und Pulszonen aus Version 2.0.
+- SQL und Live-API nicht auf dem Zielserver getestet. Lokale JS-Regressionstests bestanden. Datenschutz, Einwilligung und Löschkonzept vor produktiver Nutzung prüfen.
+- HTML-Testversion ist lokal und verwendet keine Cloud; keine echten Daten eingeben. Startgewichte sind in der Vorlage enthalten; vor öffentlicher Veröffentlichung Zustimmung einholen oder Vorlage entfernen.
